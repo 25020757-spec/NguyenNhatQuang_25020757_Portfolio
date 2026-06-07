@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Portfolio | Nguyễn Nhật Quang - UET</title>
+    <style>
+        :root {
+            --primary-color: #003a70; /* Xanh học thuật UET */
+            --secondary-color: #0082c8;
+            --accent-color: #e3a813;
+            --text-dark: #2c3e50;
+            --text-light: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --success-color: #2f855a;
+            --warning-color: #dd6b20;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Hỗ trợ cuộn mượt mà khi bấm menu */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            background-color: #0f172a;
+        }
+
+        /* NỀN ĐỘNG HIGH-RESOLUTION HỢP NHẤT */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 0.5s ease-in-out;
+            filter: brightness(0.85) contrast(1.05);
+            -webkit-filter: brightness(0.85) contrast(1.05);
+            background-image: 
+                linear-gradient(rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.9)),
+                url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1920&auto=format&fit=crop');
+        }
+
+        /* Thanh điều hướng cố định dạng cuộn neo */
+        nav {
+            background-color: rgba(0, 58, 112, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+        }
+
+        .logo {
+            color: white;
+            font-weight: 700;
+            font-size: 1.3rem;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-links li a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 15px;
+            border-radius: 6px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.95rem;
+        }
+
+        .nav-links li a:hover {
+            color: white;
+            background-color: var(--secondary-color);
+            box-shadow: 0 4px 12px rgba(0, 130, 200, 0.3);
+        }
+
+        /* Vùng chứa nội dung ứng dụng gộp */
+        .app-container {
+            max-width: 1200px;
+            margin: 20px auto 40px auto;
+            padding: 0 20px;
+            flex: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 60px; /* Tạo khoảng cách đẹp mắt giữa các trang cũ */
+        }
+
+        /* Hiện tất cả các phân đoạn thay vì ẩn đi */
+        .page-section {
+            scroll-margin-top: 90px; /* Tránh bị thanh điều hướng che khuất khi cuộn */
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: white;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--accent-color);
+            padding-left: 15px;
+            font-size: 2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            font-weight: 700;
+        }
+
+        /* Giao diện Thẻ */
+        .profile-card, .career-card, .project-card, .summary-wrapper, .integrity-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Trang giới thiệu */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .profile-card { padding: 35px; }
+        .info-list { list-style: none; }
+        .info-list li {
+            margin-bottom: 18px;
+            font-size: 1.05rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .info-list li:last-child { border-bottom: none; padding-bottom: 0; }
+        .info-list strong {
+            color: var(--primary-color);
+            min-width: 140px;
+            display: inline-block;
+        }
+
+        .portfolio-goal-box {
+            background-color: rgba(255, 255, 255, 0.5);
+            border-left: 4px solid var(--secondary-color);
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 0 12px 12px 0;
+        }
+        .portfolio-goal-box h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        .portfolio-goal-box p {
+            font-size: 0.98rem;
+            color: #334155;
+            text-align: justify;
+        }
+
+        .career-card {
+            padding: 35px;
+            background: rgba(240, 253, 244, 0.85);
+            border: 1px solid rgba(187, 247, 208, 0.4);
+        }
+        .career-title {
+            color: var(--success-color);
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            border-bottom: 2px solid rgba(74, 222, 128, 0.4);
+            padding-bottom: 12px;
+            font-weight: 700;
+        }
+        .career-item { margin-bottom: 25px; }
+        .career-item:last-child { margin-bottom: 0; }
+        .career-item strong { color: #14532d; display: block; margin-bottom: 6px; font-size: 1.1rem; }
+        .career-item p { color: #1e293b; text-align: justify; }
+
+        /* Khối Liêm chính Học thuật */
+        .integrity-card {
+            padding: 30px;
+            background: rgba(255, 247, 237, 0.92);
+            border: 1px solid rgba(251, 146, 60, 0.4);
+            margin-top: 30px;
+        }
+        .integrity-title {
+            color: var(--warning-color);
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .integrity-card p {
+            font-size: 1rem;
+            color: #475569;
+            text-align: justify;
+        }
+
+        /* Lưới dự án */
+        .grid-projects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 25px;
+        }
+
+        .project-card {
+            padding: 30px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        .project-meta {
+            display: flex;
+            color: #64748b;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed rgba(0,0,0,0.1);
+            padding-bottom: 8px;
+        }
+
+        .project-title {
+            color: var(--primary-color);
+            margin-bottom: 12px;
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .project-desc {
+            font-size: 0.98rem;
+            color: #334155;
+            margin-bottom: 25px;
+            flex-grow: 1;
+            text-align: justify;
+        }
+
+        .project-btn {
+            display: inline-flex;
+            align-items: center;
+            color: var(--secondary-color);
+            background: none;
+            border: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 0;
+            text-align: left;
+        }
+
+        .project-btn:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+
+        /* Pop-up Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-container {
+            background: white;
+            width: 90%;
+            max-width: 750px;
+            max-height: 85vh;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            animation: modalScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalScale {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            background: var(--primary-color);
+            color: white;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 { font-size: 1.3rem; font-weight: 700; }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: auto;
+            font-size: 1rem;
+            color: #334155;
+        }
+
+        .modal-section { margin-bottom: 22px; }
+        .modal-section h4 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 10px;
+        }
+        .modal-section p, .modal-section li { text-align: justify; margin-bottom: 6px; }
+        .modal-section ul { padding-left: 20px; }
+
+        .modal-footer {
+            padding: 15px 25px;
+            background: #f8fafc;
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .attach-link {
+            display: inline-flex;
+            align-items: center;
+            background: var(--secondary-color);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0, 130, 200, 0.2);
+            transition: background 0.2s;
+        }
+
+        .attach-link:hover { background: var(--primary-color); }
+
+        /* TRANG TỔNG KẾT */
+        .summary-wrapper { padding: 35px; }
+        .summary-section { margin-bottom: 30px; }
+        .summary-section:last-of-type { margin-bottom: 0; }
+        .summary-section h3 {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 6px;
+            font-weight: 700;
+        }
+        .summary-section p {
+            font-size: 1rem;
+            color: #334155;
+            text-align: justify;
+            margin-bottom: 12px;
+            text-indent: 20px;
+        }
+
+        .summary-list { padding-left: 20px; margin-bottom: 12px; }
+        .summary-list li {
+            font-size: 0.98rem;
+            color: #334155;
+            margin-bottom: 8px;
+            text-align: justify;
+        }
+
+        .summary-grid-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .feelings-box {
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.6);
+        }
+        .feelings-box.success {
+            border-left: 4px solid var(--success-color);
+            background: rgba(240, 253, 244, 0.7);
+        }
+        .feelings-box.danger {
+            border-left: 4px solid #b91c1c;
+            background: rgba(254, 242, 242, 0.7);
+        }
+        .feelings-box h4 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .feelings-box.success h4 { color: var(--success-color); }
+        .feelings-box.danger h4 { color: #b91c1c; }
+
+        .quote-box {
+            background-color: rgba(219, 234, 254, 0.7);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-style: italic;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-top: 25px;
+            border: 1px solid rgba(191, 219, 254, 0.5);
+            font-size: 1.1rem;
+        }
+
+        /* HỖ TRỢ ĐỊNH DẠNG TỐI ƯU KHI IN SANG FILE PDF */
+        @media print {
+            nav { display: none; } /* Ẩn menu khi in */
+            body { background-color: #ffffff; color: #000000; }
+            body::before { display: none; }
+            .app-container { gap: 40px; margin: 0; padding: 0; }
+            .page-section { page-break-after: always; } /* Mỗi phần cũ sẽ tự xuống trang mới trên PDF */
+            .page-section:last-child { page-break-after: avoid; }
+            .profile-card, .career-card, .project-card, .summary-wrapper, .integrity-card {
+                box-shadow: none;
+                border: 1px solid #cbd5e1;
+                background: #ffffff !important;
+                backdrop-filter: none;
+            }
+            .project-btn { display: none; } /* Ẩn các nút xem chi tiết không cần thiết khi in ra giấy/pdf cứng */
+        }
+
+        @media (max-width: 900px) {
+            .about-grid { grid-template-columns: 1fr; }
+            .grid-projects { grid-template-columns: 1fr; }
+            .summary-grid-box { grid-template-columns: 1fr; }
+            .nav-container { flex-direction: column; gap: 15px; }
+            .section-title { font-size: 1.6rem; }
+        }
+
+        footer {
+            background-color: rgba(15, 23, 42, 0.9);
+            color: #94a3b8; text-align: center; padding: 25px; margin-top: auto;
+            font-size: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.05); z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <a href="#about" class="logo">Quang's Portfolio</a>
+            <ul class="nav-links">
+                <li><a href="#about">Giới Thiệu</a></li>
+                <li><a href="#projects">Hệ Thống Bài Tập</a></li>
+                <li><a href="#summary">Tổng Kết Khóa Học</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        
+        <!-- PHẦN 1: GIỚI THIỆU -->
+        <section id="about" class="page-section">
+            <h2 class="section-title">Hồ Sơ Cá Nhân & Giới Thiệu</h2>
+            <div class="about-grid">
+                <div class="profile-card">
+                    <ul class="info-list">
+                        <li><strong>Họ và tên:</strong> Nguyễn Nhật Quang</li>
+                        <li><strong>Mã sinh viên:</strong> 25020757</li>
+                        <li><strong>Ngành học:</strong> Kỹ thuật Máy tính (K70-E-CE5)</li>
+                        <li><strong>Trường:</strong> Đại học Công nghệ (UET) - ĐHQGHN</li>
+                        <li><strong>Mục tiêu ngành:</strong> Thiết kế và làm chủ các hệ thống nhúng, cấu trúc phần cứng - phần mềm máy tính; tối ưu hóa thiết bị IoT thông minh và ứng dụng AI hỗ trợ nâng cao hiệu suất phần cứng.</li>
+                    </ul>
+
+                    <div class="portfolio-goal-box">
+                        <h4>🎯 Mục tiêu của Portfolio</h4>
+                        <p>Thể hiện các kết quả học tập và kỹ năng số cốt lõi đã thu hoạch được trong học phần, đồng thời lưu trữ sản phẩm số cá nhân để dễ dàng truy cập, chia sẻ. Tạo cơ sở vững chắc, minh bạch và tuân thủ các chuẩn mực để xây dựng hồ sơ năng lực chuyên nghiệp lâu dài.</p>
+                    </div>
+                </div>
+
+                <div class="career-card">
+                    <h3 class="career-title">Định Hướng Phát Triển</h3>
+                    <div class="career-item">
+                        <strong>📍 Định hướng ngắn hạn:</strong>
+                        <p>Hoàn thiện xuất sắc các học phần nền tảng và cơ sở ngành tại UET; tối ưu hóa tư duy thuật toán, cấu trúc dữ liệu; đồng thời khai thác tốt sức mạnh của AI tạo sinh trong nghiên cứu khoa học một cách có trách nhiệm.</p>
+                    </div>
+                    <div class="career-item">
+                        <strong>🚀 Định hướng dài hạn:</strong>
+                        <p>Trở thành một kỹ sư thiết kế hệ thống nhúng chuyên nghiệp (Embedded Systems Engineer), trực tiếp tham gia nghiên cứu, chế tạo vi mạch bán dẫn hoặc các giải pháp phần cứng tích hợp trí tuệ nhân tạo.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="integrity-card">
+                <h3 class="integrity-title">⚖️ Tuyên Bố Liêm Chính Học Thuật (Academic Integrity Statement)</h3>
+                <p>Tôi xin cam đoan toàn bộ các bài tập thành phần, báo cáo và sản phẩm số được hệ thống hóa trong Portfolio này là kết quả rèn luyện độc lập và làm việc nhóm nghiêm túc của cá nhân tôi dưới sự hướng dẫn của giảng viên học phần. Mọi nội dung tham khảo từ tài liệu khoa học bên ngoài hoặc sự hỗ trợ từ Trí tuệ nhân tạo (Generative AI) đều được chủ động khai báo, minh bạch hóa phạm vi ứng dụng và trích dẫn nguồn đối chiếu đầy đủ, tuân thủ nghiêm ngặt quy định Liêm chính học thuật của Trường Đại học Công nghệ (UET) và Đại học Quốc gia Hà Nội (VNU).</p>
+            </div>
+        </section>
+
+        <!-- PHẦN 2: BÀI TẬP THÀNH PHẦN -->
+        <section id="projects" class="page-section">
+            <h2 class="section-title">Hệ Thống Hóa Bài Tập Thành Phần</h2>
+            <div class="grid-projects">
+                
+                <article class="project-card">
+                    <div>
+                        <div class="project-meta"><span>Bài tập 1 (Mục 1.4)</span></div>
+                        <h3 class="project-title">Thao tác cơ bản với tệp và thư mục</h3>
+                        <p class="project-desc">Xây dựng cây thư mục học tập logic trên máy tính cá nhân. Định hình quy tắc quản lý dữ liệu số theo chuẩn cấu trúc khoa học.</p>
+                    </div>
+                    <button class="project-btn" onclick="openModal('project1')">🔍 Xem chi tiết thực hiện & tệp đính kèm &rarr;</button>
+                </article>
+
+                <article class="project-card">
+                    <div>
+                        <div class="project-meta"><span>Bài tập 2 (Mục 2.4)</span></div>
+                        <h3 class="project-title">Tìm kiếm và đánh giá thông tin học thuật</h3>
+                        <p class="project-desc">Ứng dụng các toán tử nâng cao để khai thác tài liệu chuyên môn về Hệ thống nhúng trong Internet of Things (IoT).</p>
+                    </div>
+                    <button class="project-btn" onclick="openModal('project2')">🔍 Xem chi tiết thực hiện & tệp đính kèm &rarr;</button>
+                </article>
+
+                <article class="project-card">
+                    <div>
+                        <div class="project-meta"><span>Bài tập 3 (Mục 3.4)</span></div>
+                        <h3 class="project-title">Viết prompt hiệu quả cho các tác vụ học tập</h3>
+                        <p class="project-desc">Thiết lập cấu trúc Prompt tối ưu phục vụ phân tích thuật toán PageRank, Ma trận và gỡ lỗi lập trình phần cứng.</p>
+                    </div>
+                    <button class="project-btn" onclick="openModal('project3')">🔍 Xem chi tiết thực hiện & tệp đính kèm &rarr;</button>
+                </article>
+
+                <article class="project-card">
+                    <div>
+                        <div class="project-meta"><span>Bài tập 4 (Mục 4.4)</span></div>
+                        <h3 class="project-title">Hợp tác trực tuyến cho dự án nhóm</h3>
+                        <p class="project-desc">Minh chứng phân rã công việc, quản trị tiến độ phân đoạn và xử lý xung đột nội dung đồng bộ đám mây.</p>
+                    </div>
+                    <button class="project-btn" onclick="openModal('project4')">🔍 Xem chi tiết thực hiện & tệp đính kèm &rarr;</button>
+                </article>
+
+                <article class="project-card">
+                    <div>
+                        <div class="project-meta"><span>Bài tập 5 (Mục 5.4)</span></div>
+                        <h3 class="project-title">Sáng tạo nội dung số bằng Generative AI</h3>
+                        <p class="project-desc">Ứng dụng AI tạo sinh xây dựng sản phẩm Digital Storytelling về chủ đề hành trình lịch sử của Chủ tịch Hồ Chí Minh.</p>
+                    </div>
+                    <button class="project-btn" onclick="openModal('project5')">🔍 Xem chi tiết thực hiện & tệp đính kèm &rarr;</button>
+                </article>
+
+                <article class="project-card">
+                    <div>
+                        <div class="project-meta"><span>Bài tập 6 (Mục 6.4)</span></div>
+                        <h3 class="project-title">Sử dụng AI có trách nhiệm</h3>
+                        <p class="project-desc">Xây dựng cẩm nang nguyên tắc cốt lõi về đạo đức công nghệ và duy trì tính liêm chính học thuật tại UET.</p>
+                    </div>
+                    <button class="project-btn" onclick="openModal('project6')">🔍 Xem chi tiết thực hiện & tệp đính kèm &rarr;</button>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- PHẦN 3: TỔNG KẾT -->
+        <section id="summary" class="page-section">
+            <h2 class="section-title">Tổng Kết Toàn Diện Khóa Học</h2>
+            <div class="summary-wrapper">
+                
+                <div class="summary-section">
+                    <h3>1. Những kiến thức và kỹ năng số đã thu hoạch</h3>
+                    <p>Trải qua học phần "Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo" tại UET, tôi đã xây dựng và chuẩn hóa được hệ thống kỹ năng số cốt lõi, chuyển đổi hoàn toàn từ tư duy vận hành thủ công sang quản trị số khoa học. Cụ thể, tôi đã làm chủ các kỹ năng nền tảng bao gồm:</p>
+                    <ul class="summary-list">
+                        <li><strong>Quản lý dữ liệu chuyên nghiệp:</strong> Thiết lập hệ thống cây thư mục phân cấp khoa học trên máy tính cá nhân bằng các quy tắc chuẩn hóa snake_case và camelCase, giúp tối ưu hóa thời gian tìm kiếm học liệu và quản lý tốt tài nguyên học tập lập trình.</li>
+                        <li><strong>Khai thác tri thức học thuật nâng cao:</strong> Vận dụng thành thạo các toán tử tìm kiếm chuyên sâu để chọn lọc và đánh giá định lượng độ tin cậy của tài liệu khoa học uy tín về chủ đề "Ứng dụng Hệ thống nhúng trong Internet of Things (IoT)" từ các cơ sở dữ liệu học thuật lớn.</li>
+                        <li><strong>Kỹ nghệ điều phối AI (Prompt Engineering):</strong> Xây dựng các cấu trúc lệnh chuẩn hóa kết hợp đầy đủ vai trò, ngữ cảnh, nhiệm vụ và ràng buộc định dạng để giải quyết chính xác các bài toán phức tạp như gỡ lỗi mã nguồn lập trình hay phân tích thuật toán PageRank.</li>
+                        <li><strong>Hợp tác số và làm việc nhóm:</strong> Tổ chức phân rã công việc trực tuyến thông qua hệ sinh thái đám mây (Google Drive, Docs, Sheets), làm chủ tính năng Version History để đồng bộ kịch bản và xử lý các xung đột dữ liệu phát sinh một cách minh bạch.</li>
+                        <li><strong>Sáng tạo nội dung có trách nhiệm:</strong> Sản xuất các ấn phẩm truyền thông số đa phương tiện bằng Generative AI, đồng thời nghiêm túc thực hiện kiểm chứng sử liệu và tuân thủ tuyệt đối quy định Liêm chính học thuật của VNU thông qua bộ nguyên tắc ứng xử AI cốt lõi.</li>
+                    </ul>
+                </div>
+
+                <div class="summary-section">
+                    <h3>2. Định hướng ứng dụng vào học tập và phát triển nghề nghiệp</h3>
+                    <p>Với nền tảng kỹ năng số vững chắc đã tích lũy, tôi xác định rõ lộ trình hành động thiết thực nhằm tối ưu hóa hiệu suất học tập các học phần cơ sở ngành tại Trường Đại học Công nghệ, đồng thời phục vụ trực tiếp cho mục tiêu nghề nghiệp:</p>
+                    <ul class="summary-list">
+                        <li><strong>Trong ngắn hạn:</strong> Tiếp tục duy trì và áp dụng quy chuẩn quản lý tệp và thư mục mã nguồn cho các bài tập lập trình cấu trúc dữ liệu, giải thuật trên nền tảng UET-LMS. Khai thác AI tạo sinh như một trợ lý học tập có kiểm soát để giải thích các thuật ngữ phần cứng phức tạp và tối ưu hóa logic giải thuật, cam kết thực hiện đúng nguyên tắc "Tư duy độc lập trước - Tham khảo AI sau".</li>
+                        <li><strong>Trong dài hạn:</strong> Vận dụng kỹ năng tìm kiếm và đánh giá tài liệu học thuật nâng cao để liên tục cập nhật các nghiên cứu khoa học mới nhất về kiến trúc vi mạch và bán dẫn. Đồng thời, ứng dụng các công cụ hợp tác trực tuyến đám mây vào các dự án nghiên cứu Lab nhóm, bảo đảm tính minh bạch, chuyên nghiệp và liêm chính công nghệ.</li>
+                    </ul>
+                </div>
+
+                <div class="summary-section">
+                    <h3>3. Tuyên bố minh bạch hóa vai trò của Trí tuệ nhân tạo (AI Attribution)</h3>
+                    <p>Tuân thủ nghiêm ngặt khung hướng dẫn sử dụng AI có trách nhiệm của UET, tôi chủ động khai báo các tác vụ có sự đồng hành của công cụ Generative AI trong việc hoàn thiện Portfolio này nhằm bảo đảm tuyệt đối tính liêm chính:</p>
+                    <ul class="summary-list">
+                        <li><strong>Phạm vi hỗ trợ của AI:</strong> Sử dụng mô hình ngôn ngữ lớn để tối ưu hóa cấu trúc mã nguồn HTML/CSS (Thiết kế Responsive và tối ưu giao diện hiển thị), sửa lỗi hiệu ứng tương tác đóng/mở Pop-up Modal của mã JavaScript, và hỗ trợ hiệu đính ngôn từ báo cáo tổng kết sao cho mang tính học thuật cao nhất.</li>
+                        <li><strong>Trách nhiệm và quyền tác giả:</strong> AI chỉ đóng vai trò trợ lý tư vấn giải pháp mã nguồn và tinh chỉnh biểu diễn trực quan. Toàn bộ ý tưởng cốt lõi, việc lựa chọn tài liệu khoa học trích dẫn, các chuỗi cấu trúc câu lệnh Prompt ứng dụng thực tế và đưa ra nội dung đánh giá chuyên môn hoàn toàn là tư duy và sản phẩm gốc của cá nhân tôi. Tôi chịu trách nhiệm 100% trước tính chính xác và liêm chính học thuật của toàn bộ dữ liệu trên trang web này.</li>
+                    </ul>
+                </div>
+
+                <div class="summary-section">
+                    <h3>4. Chia sẻ cảm nhận cá nhân về hành trình xây dựng Portfolio</h3>
+                    <p>Quá trình tự tay thiết kế và hoàn thiện hệ thống Digital Portfolio này là một trải nghiệm học tập thực tế sâu sắc, giúp tôi nhìn nhận lại toàn bộ chặng đường rèn luyện kỹ năng số một cách trực quan nhất:</p>
+                    
+                    <div class="summary-grid-box">
+                        <div class="feelings-box success">
+                            <h4>🌟 Những điều tâm đắc nhất</h4>
+                            <ul class="summary-list" style="padding-left: 15px;">
+                                <li><strong>Hệ thống hóa năng lực cá nhân:</strong> Portfolio giúp tôi liên kết chặt chẽ tri thức lý thuyết với sản phẩm thực tế đã hoàn thành một cách khoa học.</li>
+                                <li><strong>Tự chủ trong thiết kế giải pháp:</strong> Việc ứng dụng thành công tư duy lập trình giao diện và phân tách logic dữ liệu Modal giúp tối ưu hóa không gian lưu trữ và nâng cao trải nghiệm người dùng trực quan.</li>
+                            </ul>
+                        </div>
+                        <div class="feelings-box danger">
+                            <h4>⚠️ Thách thức đã đối mặt</h4>
+                            <ul class="summary-list" style="padding-left: 15px;">
+                                <li><strong>Tính nhất quán và kiểm chứng thông tin:</strong> Phải chọn lọc và cô đọng khối lượng dữ liệu lớn từ các báo cáo chuyên sâu vào hệ thống thẻ nội dung mà không làm mất đi các chi tiết kỹ thuật quan trọng.</li>
+                                <li><strong>Cân bằng giữa Thẩm mỹ & Hiệu năng:</strong> Đảm bảo cấu trúc giao diện nền động hiển thị mượt mà, responsive tốt trên nhiều thiết bị nhưng vẫn duy trì tốc độ phản hồi tối ưu.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quote-box">
+                    "Làm chủ công nghệ - Phát triển tư duy - Thực hành có trách nhiệm"
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- HỆ THỐNG POP-UP MODAL (Giữ nguyên tính năng tương tác động) -->
+    <div id="project-modal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modal-title">Tiêu đề bài tập</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body-content"></div>
+            <div class="modal-footer">
+                <a id="modal-download-link" href="#" target="_blank" class="attach-link">📄 Xem & Tải tệp đính kèm</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 - Digital Portfolio | Nguyễn Nhật Quang - UET. Build with passion and AI assistance. All rights reserved. |
+        </p>
+    </footer>
+
+    <script>
+        // Cơ sở dữ liệu cấu trúc chi tiết cho từng bài tập
+        const projectData = {
+            project1: {
+                title: "Thao tác cơ bản với tệp và thư mục",
+                file: "https://drive.google.com/file/d/1OBTIz8ED-fUOthd1pmj35FgqBYOZA-V9/view?usp=sharing",
+                content: `
+                    <div class="modal-section">
+                        <h4>🎯 Mục tiêu bài tập</h4>
+                        <p>Hình thành tư duy quản lý tài nguyên số có hệ thống, thiết lập cây thư mục làm việc khoa học trên máy tính cá nhân để tối ưu hóa hiệu suất truy xuất dữ liệu.</p>
+                    </div>
+                    <div class="modal-section">
+                        <h4>🛠️ Cách thực hiện bài tập</h4>
+                        <ul>
+                            <li>Khởi tạo cấu trúc cây thư mục phân cấp rõ ràng phục vụ lưu trữ học liệu học phần.</li>
+                            <li>Định chuẩn tên tệp và thư mục theo các quy tắc snake_case và camelCase.</li>
+                            <li>Thực hiện các thao tác quản lý tệp cốt lõi: Tạo mới, Đổi tên hệ thống, Di chuyển và Quản lý thuộc tính ẩn/hiện.</li>
+                        </ul>
+                    </div>
+                    <div class="modal-section">
+                        <h4>🎓 Minh chứng Liêm chính học thuật</h4>
+                        <p><strong>Nguồn gốc dữ liệu:</strong> Sơ đồ cây thư mục minh chứng được chụp trực tiếp từ ổ đĩa máy tính cá nhân của tác giả, đảm bảo không sao chép cấu trúc tệp của sinh viên khác và phản ánh đúng tiến trình làm bài thực tế.</p>
+                    </div>
+                `
+            },
+            project2: {
+                title: "Tìm kiếm và đánh giá thông tin học thuật",
+                file: "https://drive.google.com/file/d/1o1CDbRgZOaYODHz1Ozoavk8wcZuwdiXs/view?usp=sharing",
+                content: `
+                    <div class="modal-section">
+                        <h4>🎯 Mục tiêu bài tập</h4>
+                        <p>Phát triển kỹ năng định vị, chọn lọc và thẩm định định lượng độ tin cậy chuyên môn của các nguồn thông tin khoa học phục vụ nghiên cứu sâu chuyên ngành.</p>
+                    </div>
+                    <div class="modal-section">
+                        <h4>🛠️ Cách thực hiện bài tập</h4>
+                        <ul>
+                            <li>Khai thác các bộ máy tìm kiếm học thuật chuyên sâu uy tín: Google Scholar, IEEE Xplore, ACM Digital Library và SpringerLink.</li>
+                            <li>Sử dụng toán tử tìm kiếm nâng cao (site:, filetype:, "...") kết hợp từ khóa "Embedded Systems in IoT".</li>
+                            <li>Thiết lập bảng tiêu chí đối chiếu và xếp hạng độ minh bạch học thuật của 10 tài liệu đã thu thập.</li>
+                        </ul>
+                    </div>
+                    <div class="modal-section">
+                        <h4>📚 Danh mục tài liệu tham khảo chính thống (Chuẩn IEEE)</h4>
+                        <p style="font-size:0.9rem; font-family:monospace; background:#f1f5f9; padding:10px; border-radius:6px; margin-bottom:6px;">[1] F. Samie, L. Bauer, and J. Henkel, "IoT technologies for embedded computing: A survey," in <i>Proceedings of the International Conference on Hardware/Software Codesign and System Synthesis</i>, 2016.</p>
+                        <p style="font-size:0.9rem; font-family:monospace; background:#f1f5f9; padding:10px; border-radius:6px; margin-bottom:6px;">[2] P. Marwedel, <i>Embedded System Design</i>. Springer, 2017.</p>
+                        <p style="font-size:0.9rem; font-family:monospace; background:#f1f5f9; padding:10px; border-radius:6px;">[3] W. Shi, J. Cao, Q. Zhang, Y. Li, and L. Xu, "Edge computing: Vision and challenges," <i>IEEE Internet of Things Journal</i>, vol. 3, no. 5, pp. 637-646, 2016.</p>
+                    </div>
+                `
+            },
+            project3: {
+                title: "Viết prompt hiệu quả cho các tác vụ học tập",
+                file: "https://drive.google.com/file/d/1olacLEJOyGCahW8T41edpeqcqeXBH6Kf/view?usp=sharing",
+                content: `
+                    <div class="modal-section">
+                        <h4>🎯 Mục tiêu bài tập</h4>
+                        <p>Làm chủ kỹ nghệ điều phối câu lệnh (Prompt Engineering) nhằm tối ưu hóa tương tác với AI tạo sinh phục vụ phân tích thuật toán và xử lý bài toán học tập phức tạp.</p>
+                    </div>
+                    <div class="modal-section">
+                        <h4>🛠️ Cách thực hiện bài tập</h4>
+                        <ul>
+                            <li>Ứng dụng mô hình định chuẩn khung Prompt (Vai trò, Ngữ cảnh, Nhiệm vụ, Ràng buộc, Định dạng đầu ra).</li>
+                            <li>Xây dựng Prompt giải quyết bài toán toán học ma trận nâng cao và phân tích cấu trúc thuật toán PageRank của Google.</li>
+                            <li>Thực hiện đánh giá phản hồi, tinh chỉnh câu lệnh lặp (Iterative Prompting) để kiểm soát lỗi "ảo giác" (Hallucination) của AI.</li>
+                        </ul>
+                    </div>
+                    <div class="modal-section">
+                        <h4>🎓 Minh chứng Liêm chính học thuật</h4>
+                        <p><strong>Cam kết sử dụng AI minh bạch:</strong> Bài tập này chỉ rõ ranh giới việc dùng AI để tham khảo logic giải thuật. Toàn bộ chuỗi cấu trúc Prompt tương tác thực tế và phần tự phân tích đánh giá kết quả phản hồi cuối cùng được thực hiện thủ công hoàn toàn bởi tác giả, dựa trên văn bản gốc <i>"The PageRank Citation Ranking: Bringing Order to the Web"</i>.</p>
+                    </div>
+                `
+            },
+            project4: {
+                title: "Sử dụng công cụ hợp tác trực tuyến cho dự án nhóm",
+                file: "https://drive.google.com/file/d/1yWNUors_gga0r4oQ4f0Y6pi5-dBnWVKQ/view?usp=sharing",
+                content: `
+                    <div class="modal-section">
+                        <h4>🎯 Mục tiêu bài tập</h4>
+                        <p>Xây dựng kỹ năng tổ chức công việc trên nền tảng số đám mây, đồng bộ hóa tư liệu và tối ưu quy trình phối hợp làm việc nhóm thời gian thực.</p>
+                    </div>
+                    <div class="modal-section">
+                        <h4>🛠️ Cách thực hiện bài tập</h4>
+                        <ul>
+                            <li>Phân rã danh mục công việc (WBS) và quản lý tiến độ trên không gian số dùng Google Sheets của nhóm 15.</li>
+                            <li>Xây dựng tài liệu báo cáo kịch bản đồng tác giả trên Google Docs, xử lý bất đồng bộ thông qua tính năng Comment và Suggesting.</li>
+                            <li>Sử dụng Version History để rà soát đóng góp của từng thành viên và giải quyết triệt để các xung đột đồng bộ dữ liệu.</li>
+                        </ul>
+                    </div>
+                    <div class="modal-section">
+                        <h4>🎓 Minh chứng Liêm chính học thuật</h4>
+                        <p><strong>Minh bạch đóng góp:</strong> Nhật ký lịch sử chỉnh sửa (Version History) trên link hệ thống Drive thể hiện chính xác phần việc, thời gian và khối lượng đóng góp thực tế của cá nhân tác giả Nguyễn Nhật Quang trong sự phối hợp chung với các thành viên khác.</p>
+                    </div>
+                `
+            },
+            project5: {
+                title: "Sáng tạo nội dung số bằng Generative AI",
+                file: "https://drive.google.com/file/d/14nn662ogedsqEzlSGlbSWn2min8iW2Jj/view?usp=sharing",
+                content: `
+                    <div class="modal-section">
+                        <h4>🎯 Mục tiêu bài tập</h4>
+                        <p>Ứng dụng công nghệ AI tạo sinh đa phương tiện để chuyển đổi tư liệu thô thành câu chuyện số sinh động (Digital Storytelling) nhưng tuân thủ tuyệt đối tính chân thực sử liệu.</p>
+                    </div>
+                    <div class="modal-section">
+                        <h4>🛠️ Cách thực hiện bài tập</h4>
+                        <ul>
+                            <li>Xây dựng kịch bản chi tiết về hành trình tìm đường cứu nước của Chủ tịch Hồ Chí Minh gắn với con tàu Amiral Latouche-Tréville.</li>
+                            <li>Sử dụng AI hỗ trợ tạo dựng hình ảnh minh họa bối cảnh lịch sử và đồng bộ giọng đọc thuyết minh kịch bản.</li>
+                            <li>Biên tập, lồng ghép tư liệu, hoàn thiện video truyền thông số mang thông điệp giáo dục lịch sử sâu sắc.</li>
+                        </ul>
+                    </div>
+                    <div class="modal-section">
+                        <h4>🏛️ Nguồn tư liệu đối chiếu lịch sử chính thống</h4>
+                        <p>Toàn bộ mốc thời gian, sự kiện lịch sử trong tác phẩm được tác giả đối chiếu trực tiếp và kiểm chứng tính xác thực với hệ thống tài liệu công bố chính thức từ <strong>Bảo tàng Hồ Chí Minh</strong>, đảm bảo không sai lệch dữ liệu lịch sử khi sử dụng AI tạo ảnh.</p>
+                    </div>
+                `
+            },
+            project6: {
+                title: "Sử dụng AI có trách nhiệm",
+                file: "https://drive.google.com/file/d/1ip0h-6hrwQjd5TlxQOVt-e4nWH6gT0_i/view?usp=sharing",
+                content: `
+                    <div class="modal-section">
+                        <h4>🎯 Mục tiêu bài tập</h4>
+                        <p>Xây dựng khung nhận thức đạo đức công nghệ và thiết lập bộ cẩm nang nguyên tắc ứng xử chuẩn mực nhằm duy trì tính liêm chính học thuật khi làm việc với AI tại môi trường đại học.</p>
+                    </div>
+                    <div class="modal-section">
+                        <h4>🛠️ Cách thực hiện bài tập</h4>
+                        <ul>
+                            <li>Phân tích các thách thức đạo đức nổi cộm khi lạm dụng AI tạo sinh (Sự thiên kiến, thông tin giả, lỗi ảo giác, vi phạm bản quyền dữ liệu).</li>
+                            <li>Đúc kết và thiết lập hệ thống 5 nguyên tắc ứng xử cốt lõi cho bản thân khi đồng hành cùng AI ("Tư duy trước - Hỏi sau", "Làm chủ mã nguồn", "Xác thực độc lập", "Minh bạch tuyệt đối", "An toàn dữ liệu").</li>
+                            <li>Cam kết hiện thực hóa cẩm nang đạo đức vào các bài tập, đồ án lập trình phần cứng và phần mềm thực tế tại UET.</li>
+                        </ul>
+                    </div>
+                    <div class="modal-section">
+                        <h4>⚖️ Khung tham chiếu quy định hành chính</h4>
+                        <p>Nội dung cẩm nang tuân thủ nghiêm ngặt và tham chiếu theo các văn bản quy định, hướng dẫn hiện hành về Liêm chính học thuật và Sở hữu trí tuệ của <strong>Đại học Quốc gia Hà Nội (VNU)</strong> và Trường Đại học Công nghệ (UET).</p>
+                    </div>
+                `
+            }
+        };
+
+        // Điều khiển hệ thống hiển thị Pop-up Modal
+        function openModal(projectId) {
+            const data = projectData[projectId];
+            if (!data) return;
+
+            document.getElementById('modal-title').innerText = data.title;
+            document.getElementById('modal-body-content').innerHTML = data.content;
+            
+            const downloadBtn = document.getElementById('modal-download-link');
+            downloadBtn.href = data.file;
+
+            document.getElementById('project-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('project-modal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function closeModalOnOverlay(event) {
+            if (event.target === document.getElementById('project-modal')) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
